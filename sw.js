@@ -1,6 +1,6 @@
-// Basic service worker — app shell cache karta hai taake app install ho sakay
-// aur dobara khulne par tez load ho. Firestore/API requests cache NAHI hotay.
-const CACHE = 'chatcall-v2'
+// Basic service worker — caches the app shell so the app can be installed
+// and loads fast on repeat visits. Firestore/API requests are NOT cached.
+const CACHE = 'chatcall-v3'
 const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
@@ -17,8 +17,8 @@ self.addEventListener('activate', (event) => {
   )
 })
 
-// Notification par tap — notification band karo, khuli hui app window ko
-// focus karo, warna app ko root ('./') par khol do.
+// Notification tap — close the notification, focus an existing app
+// window if one is open, otherwise open the app at its root ('./').
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const targetUrl = new URL('./', self.registration.scope).href
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
   const url = new URL(request.url)
-  // Sirf apni origin ki requests handle karo — Firebase/Google APIs network se hi jayengi
+  // Only handle same-origin requests — Firebase/Google APIs always go to the network
   if (url.origin !== self.location.origin) return
   event.respondWith(
     caches.match(request).then((cached) => {
@@ -54,7 +54,7 @@ self.addEventListener('fetch', (event) => {
           return res
         })
         .catch(() => cached)
-      // Navigation ke liye cache pehle, baqi ke liye network pehle wala result bhi chalega
+      // Serve from cache while the network request completes
       return cached && request.mode !== 'navigate' ? network.then((r) => r || cached) : network.then((r) => r || cached)
     })
   )
