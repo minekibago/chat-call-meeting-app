@@ -1,6 +1,6 @@
 // QUBLO service worker — caches the app shell so the app can be installed
 // and loads fast on repeat visits. Firestore/API requests are NOT cached.
-const CACHE = 'qublo-v1'
+const CACHE = 'qublo-v2'
 const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
